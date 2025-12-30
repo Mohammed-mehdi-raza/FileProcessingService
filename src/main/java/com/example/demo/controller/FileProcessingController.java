@@ -46,14 +46,8 @@ public class FileProcessingController {
 		Path path = Paths.get(request.getPath());
 		validator.isPathValid(path);
 		SummaryResponseDTO res = new SummaryResponseDTO();
-		try {
-			res = fileProcessingService.proccessFiles(path);
-			res.setMessage("success");
-		} catch (IOException e) {
-			logger.error("IOException in getSummary : "+e.getMessage());
-			res.setMessage("Error");
-			return new ResponseEntity<SummaryResponseDTO>(res,HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		res = fileProcessingService.proccessFiles(path);
+		res.setMessage("success");
 		logger.info("exiting getSummary method");
 		return new ResponseEntity<SummaryResponseDTO>(res,HttpStatus.OK);
 	}

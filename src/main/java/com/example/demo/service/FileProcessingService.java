@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.SummaryResponseDTO;
+import com.example.demo.exception.UserDefinedException;
 
 @Service
 public class FileProcessingService {
@@ -22,7 +23,7 @@ public class FileProcessingService {
 	
 	private final Executor executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
 	
-	public SummaryResponseDTO proccessFiles(Path path) throws IOException {
+	public SummaryResponseDTO proccessFiles(Path path){
 		logger.info("Inside FileProcessingService | proccessFiles");
 		SummaryResponseDTO res = new SummaryResponseDTO();
 		long count = 0;
@@ -33,6 +34,9 @@ public class FileProcessingService {
 					.peek(p->System.out.println("After fiter:"+p))
 					.map(file->CompletableFuture.supplyAsync(()->countLinesSafely(file),executor))
 					.toList();
+		} catch (IOException e) {
+			logger.error("IOException in proccessFiles : "+e);
+			throw new UserDefinedException(e.getMessage());
 		}
 		count = futures.stream().mapToLong(CompletableFuture::join).sum();
 		res.setCount(count);
@@ -47,7 +51,7 @@ public class FileProcessingService {
 			return lines.count();
 		}catch(IOException e) {
 			logger.error("IOException in countLines : "+e);
-			return 0;
+			throw new UserDefinedException(e.getMessage());
 		}
 	}
 	
